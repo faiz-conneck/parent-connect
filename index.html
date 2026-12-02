@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B5C">
+<title>PARENT CONNECT</title>
+
+<style>
+/* ===== BAGIAN 1: TAMPILAN (CSS) =====
+   Warna dan ukuran dikumpulkan di :root supaya mudah diubah. */
+:root{
+  --biru:#0B3B5C;        /* warna utama (tombol, logo) */
+  --latar:#F4F6F8;       /* warna latar halaman */
+  --teks:#14202B;        /* warna tulisan utama */
+  --teks-redup:#4A5B6A;  /* warna tulisan pelengkap */
+  --garis:#AEBAC5;       /* warna garis kotak isian */
+  --salah-latar:#FBE5E5; --salah-teks:#9B1C1C;
+  --benar-latar:#E3F4EA; --benar-teks:#146C3E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{
+  margin:0; background:var(--latar); color:var(--teks);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:16px; line-height:1.4;
+}
+main{max-width:420px; margin:0 auto; padding:64px 24px 40px}
+.logo{
+  width:56px; height:56px; border-radius:16px; background:var(--biru); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px;
+}
+h1{font-size:26px; margin:20px 0 6px; outline:none}
+.sub{margin:0; color:var(--teks-redup); font-size:15px}
+form{margin-top:32px; display:flex; flex-direction:column; gap:16px}
+label{display:block; font-size:14px; font-weight:600}
+.kotak{display:flex; margin-top:6px}
+input{
+  width:100%; height:52px; padding:0 14px; font-size:16px; font-family:inherit;
+  border:1px solid var(--garis); border-radius:12px 0 0 12px; background:#fff; color:var(--teks);
+}
+input.tunggal{border-radius:12px}
+.kotak input{border-right:0}
+.lihat{
+  min-width:76px; height:52px; border:1px solid var(--garis); border-radius:0 12px 12px 0;
+  background:#fff; color:var(--biru); font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;
+}
+.bantu{margin:6px 0 0; font-size:13px; color:var(--teks-redup)}
+.tombol{
+  height:52px; border:0; border-radius:12px; background:var(--biru); color:#fff;
+  font-size:17px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+.tombol:disabled{opacity:.65; cursor:default}
+.kedua{
+  height:48px; padding:0 20px; border:2px solid var(--biru); border-radius:12px;
+  background:#fff; color:var(--biru); font-size:15px; font-weight:600; font-family:inherit; cursor:pointer;
+}
+.pesan{margin:0; padding:12px 14px; border-radius:12px; font-size:14px}
+.pesan.salah{background:var(--salah-latar); color:var(--salah-teks)}
+.pesan.benar{background:var(--benar-latar); color:var(--benar-teks)}
+.bawah{margin-top:28px; padding-top:20px; border-top:1px solid #D8E0E7; text-align:center; font-size:14px; color:var(--teks-redup)}
+.bawah .kedua{display:block; margin:12px auto 0}
+.catatan{margin-top:24px; font-size:12px; color:var(--teks-redup); text-align:center}
+input:focus-visible,button:focus-visible{outline:3px solid #1B6FB5; outline-offset:2px}
+</style>
+</head>
+
+<body>
+<main>
+
+  <!-- ===== BAGIAN 2: ISI HALAMAN (HTML) =====
+       Ada 4 "layar". Hanya satu yang tampil. Yang lain disembunyikan (hidden). -->
+
+  <!-- Layar 0: menunggu (sebentar saja, saat Firebase memeriksa apakah sudah login) -->
+  <section id="view-memuat">
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1>PARENT CONNECT</h1>
+    <p class="sub">Memuat...</p>
+  </section>
+
+  <!-- Layar 1: masuk -->
+  <section id="view-login" hidden>
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1 tabindex="-1">PARENT CONNECT</h1>
+    <p class="sub">Pantau kehadiran anak Anda di sekolah</p>
+
+    <form id="form-login" novalidate>
+      <div>
+        <label for="login-nama">Nama pengguna</label>
+        <input class="tunggal" id="login-nama" type="text" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-top:6px">
+      </div>
+      <div>
+        <label for="login-sandi">Kata sandi</label>
+        <div class="kotak">
+          <input id="login-sandi" type="password" autocomplete="current-password">
+          <button class="lihat" type="button" data-lihat="login-sandi" aria-pressed="false">Lihat</button>
+        </div>
+      </div>
+      <p id="login-pesan" class="pesan salah" role="alert" hidden></p>
+      <button id="login-tombol" class="tombol" type="submit">Masuk</button>
+    </form>
+
+    <div class="bawah">
+      Belum punya akun?
+      <button id="ke-daftar" class="kedua" type="button">Daftar dengan kode aktivasi</button>
+    </div>
+    <p class="catatan">Anda hanya dapat melihat data anak Anda sendiri.</p>
+  </section>
+
+  <!-- Layar 2: daftar dengan kode aktivasi -->
+  <section id="view-daftar" hidden>
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1 tabindex="-1">Buat akun</h1>
+    <p class="sub">Masukkan kode aktivasi dari wali kelas, lalu buat nama pengguna dan kata sandi.</p>
+
+    <form id="form-daftar" novalidate>
+      <div>
+        <label for="daftar-kode">Kode aktivasi</label>
+        <input class="tunggal" id="daftar-kode" type="text" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false" style="margin-top:6px">
+      </div>
+      <div>
+        <label for="daftar-nama">Nama pengguna baru</label>
+        <input class="tunggal" id="daftar-nama" type="text" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-top:6px">
+        <p class="bantu">4 sampai 20 karakter: huruf kecil, angka, titik, garis bawah, atau strip.</p>
+      </div>
+      <div>
+        <label for="daftar-sandi">Kata sandi baru</label>
+        <div class="kotak">
+          <input id="daftar-sandi" type="password" autocomplete="new-password">
+          <button class="lihat" type="button" data-lihat="daftar-sandi" aria-pressed="false">Lihat</button>
+        </div>
+        <p class="bantu">Minimal 8 karakter.</p>
+      </div>
+      <div>
+        <label for="daftar-ulang">Ulangi kata sandi</label>
+        <input class="tunggal" id="daftar-ulang" type="password" autocomplete="new-password" style="margin-top:6px">
+      </div>
+      <p id="daftar-pesan" class="pesan salah" role="alert" hidden></p>
+      <button id="daftar-tombol" class="tombol" type="submit">Buat akun</button>
+    </form>
+
+    <div class="bawah">
+      <button id="ke-login" class="kedua" type="button">Kembali ke halaman masuk</button>
+    </div>
+  </section>
+
+  <!-- Layar 3: sudah masuk (sementara; Beranda anak dibuat di Tahap 5) -->
+  <section id="view-masuk" hidden>
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1 tabindex="-1">Berhasil masuk</h1>
+    <p class="sub">Anda masuk sebagai <strong id="nama-masuk"></strong>.</p>
+    <p class="pesan benar" style="margin-top:24px">Halaman ini sementara. Beranda kehadiran anak dibuat di tahap berikutnya.</p>
+    <form id="form-keluar" style="margin-top:24px">
+      <button class="kedua" type="submit">Keluar</button>
+    </form>
+  </section>
+
+</main>
+
+<script type="module">
+/* ===== BAGIAN 3: OTAK APLIKASI (JavaScript) ===== */
+
+// --- 3a. Memanggil alat Firebase dari internet (versi tetap 10.14.1) ---
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// --- 3b. Alamat proyek Firebase TKR 2 CONNECT ---
+// Isi ini boleh terlihat publik. Yang melindungi data adalah Security Rules, bukan kunci ini.
+const firebaseConfig = {
+  apiKey: "AIzaSyBZPqXKT76ipUMY5npqwyiSNTl6PinWWOg",
+  authDomain: "tkr2-connect.firebaseapp.com",
+  projectId: "tkr2-connect",
+  storageBucket: "tkr2-connect.firebasestorage.app",
+  messagingSenderId: "485459455236",
+  appId: "1:485459455236:web:dc3d59c929baa558ed7451"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// --- 3c. Trik "nama pengguna" ---
+// Firebase maunya email. Orang tua cukup mengetik nama pengguna.
+// Di belakang layar, nama itu kita beri ujung "@parentconnect.app" menjadi email palsu.
+// (Tidak ada email yang pernah dikirim ke alamat itu.)
+const UJUNG_EMAIL = "@parentconnect.app";
+const POLA_NAMA = /^[a-z0-9._-]{4,20}$/;
+
+// --- 3d. Alat-alat kecil ---
+const $ = (id) => document.getElementById(id);
+const layar = {
+  memuat: $("view-memuat"), login: $("view-login"),
+  daftar: $("view-daftar"), masuk: $("view-masuk")
+};
+
+// Menampilkan satu layar dan menyembunyikan yang lain.
+function tampil(nama) {
+  for (const k in layar) layar[k].hidden = (k !== nama);
+  const judul = layar[nama].querySelector("h1");
+  if (judul) judul.focus();
+}
+
+// Menampilkan atau menyembunyikan kotak pesan. textContent aman dari kode jahat.
+function pesan(kotak, teks) {
+  kotak.textContent = teks || "";
+  kotak.hidden = !teks;
+}
+
+// Mengunci tombol saat sedang bekerja supaya tidak terklik dua kali.
+function sibuk(tombol, ya, teksSibuk) {
+  if (ya) { tombol.dataset.asli = tombol.textContent; tombol.textContent = teksSibuk; }
+  else { tombol.textContent = tombol.dataset.asli || tombol.textContent; }
+  tombol.disabled = ya;
+}
+
+// Mengubah kode kesalahan Firebase menjadi kalimat Indonesia sederhana.
+// Sengaja tidak dibedakan antara "nama salah" dan "sandi salah" demi keamanan.
+function kalimatError(kode) {
+  switch (kode) {
+    case "auth/invalid-credential":
+    case "auth/invalid-email":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "Nama pengguna atau kata sandi salah. Periksa lagi, lalu coba masuk.";
+    case "auth/too-many-requests":
+      return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
+    case "auth/network-request-failed":
+      return "Tidak ada koneksi internet. Periksa kuota atau sinyal, lalu coba lagi.";
+    default:
+      return "Terjadi kesalahan. Coba lagi sebentar lagi.";
+  }
+}
+
+// --- 3e. Tombol "Lihat" untuk menampilkan kata sandi ---
+document.querySelectorAll("[data-lihat]").forEach((tombol) => {
+  tombol.addEventListener("click", () => {
+    const kotak = $(tombol.dataset.lihat);
+    const tampilkan = kotak.type === "password";
+    kotak.type = tampilkan ? "text" : "password";
+    tombol.textContent = tampilkan ? "Sembunyi" : "Lihat";
+    tombol.setAttribute("aria-pressed", String(tampilkan));
+  });
+});
+
+// --- 3f. Pindah antara layar masuk dan layar daftar ---
+$("ke-daftar").addEventListener("click", () => tampil("daftar"));
+$("ke-login").addEventListener("click", () => tampil("login"));
+
+// --- 3g. Proses MASUK ---
+$("form-login").addEventListener("submit", async (e) => {
+  e.preventDefault();                          // cegah halaman memuat ulang
+  const kotakPesan = $("login-pesan");
+  const tombol = $("login-tombol");
+  const nama = $("login-nama").value.trim().toLowerCase();
+  const sandi = $("login-sandi").value;
+
+  pesan(kotakPesan, "");
+  if (!nama || !sandi) {
+    pesan(kotakPesan, "Isi nama pengguna dan kata sandi dulu.");
+    return;
+  }
+  sibuk(tombol, true, "Memeriksa...");
+  try {
+    await signInWithEmailAndPassword(auth, nama + UJUNG_EMAIL, sandi);
+    // Kalau berhasil, bagian 3i di bawah otomatis memindahkan ke layar "sudah masuk".
+  } catch (err) {
+    pesan(kotakPesan, kalimatError(err.code));
+  } finally {
+    sibuk(tombol, false);
+  }
+});
+
+// --- 3h. Proses DAFTAR (baru memeriksa isian; akun dibuat di Tahap 3) ---
+$("form-daftar").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const kotakPesan = $("daftar-pesan");
+  const kode = $("daftar-kode").value.trim();
+  const nama = $("daftar-nama").value.trim().toLowerCase();
+  const sandi = $("daftar-sandi").value;
+  const ulang = $("daftar-ulang").value;
+
+  if (!kode) return pesan(kotakPesan, "Isi kode aktivasi dari wali kelas.");
+  if (!POLA_NAMA.test(nama)) {
+    return pesan(kotakPesan, "Nama pengguna harus 4 sampai 20 karakter: huruf kecil, angka, titik, garis bawah, atau strip.");
+  }
+  if (sandi.length < 8) return pesan(kotakPesan, "Kata sandi minimal 8 karakter.");
+  if (sandi !== ulang) return pesan(kotakPesan, "Kata sandi dan ulangannya belum sama.");
+
+  // Isian sudah benar. Pembuatan akun yang aman memakai kode aktivasi
+  // akan dipasang di Tahap 3, jadi di sini belum ada yang dikirim ke Firebase.
+  pesan(kotakPesan, "Isian sudah benar, tetapi pendaftaran belum aktif. Fitur ini disiapkan di tahap berikutnya.");
+});
+
+// --- 3i. Keluar ---
+$("form-keluar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await signOut(auth);
+});
+
+// --- 3j. Memantau status login ---
+// Firebase memberi tahu kita setiap kali orang masuk atau keluar,
+// termasuk saat halaman dibuka lagi (login diingat di HP).
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    const nama = (user.email || "").replace(UJUNG_EMAIL, "");
+    $("nama-masuk").textContent = nama;
+    tampil("masuk");
+  } else {
+    $("login-sandi").value = "";
+    pesan($("login-pesan"), "");
+    tampil("login");
+  }
+});
+</script>
+</body>
+</html>
