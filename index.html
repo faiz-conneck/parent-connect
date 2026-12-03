@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B5C">
+<title>PARENT CONNECT</title>
+
+<style>
+/* ===== BAGIAN 1: TAMPILAN (CSS) =====
+   Warna dan ukuran dikumpulkan di :root supaya mudah diubah. */
+:root{
+  --biru:#0B3B5C;        /* warna utama (tombol, logo) */
+  --latar:#F4F6F8;       /* warna latar halaman */
+  --teks:#14202B;        /* warna tulisan utama */
+  --teks-redup:#4A5B6A;  /* warna tulisan pelengkap */
+  --garis:#AEBAC5;       /* warna garis kotak isian */
+  --salah-latar:#FBE5E5; --salah-teks:#9B1C1C;
+  --benar-latar:#E3F4EA; --benar-teks:#146C3E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{
+  margin:0; background:var(--latar); color:var(--teks);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:16px; line-height:1.4;
+}
+main{max-width:420px; margin:0 auto; padding:64px 24px 40px}
+.logo{
+  width:56px; height:56px; border-radius:16px; background:var(--biru); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px;
+}
+h1{font-size:26px; margin:20px 0 6px; outline:none}
+.sub{margin:0; color:var(--teks-redup); font-size:15px}
+form{margin-top:32px; display:flex; flex-direction:column; gap:16px}
+label{display:block; font-size:14px; font-weight:600}
+.kotak{display:flex; margin-top:6px}
+input{
+  width:100%; height:52px; padding:0 14px; font-size:16px; font-family:inherit;
+  border:1px solid var(--garis); border-radius:12px 0 0 12px; background:#fff; color:var(--teks);
+}
+input.tunggal{border-radius:12px}
+.kotak input{border-right:0}
+.lihat{
+  min-width:76px; height:52px; border:1px solid var(--garis); border-radius:0 12px 12px 0;
+  background:#fff; color:var(--biru); font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;
+}
+.bantu{margin:6px 0 0; font-size:13px; color:var(--teks-redup)}
+.tombol{
+  height:52px; border:0; border-radius:12px; background:var(--biru); color:#fff;
+  font-size:17px; font-weight:700; font-family:inherit; cursor:pointer;
+}
+.tombol:disabled{opacity:.65; cursor:default}
+.kedua{
+  height:48px; padding:0 20px; border:2px solid var(--biru); border-radius:12px;
+  background:#fff; color:var(--biru); font-size:15px; font-weight:600; font-family:inherit; cursor:pointer;
+}
+.pesan{margin:0; padding:12px 14px; border-radius:12px; font-size:14px}
+.pesan.salah{background:var(--salah-latar); color:var(--salah-teks)}
+.pesan.benar{background:var(--benar-latar); color:var(--benar-teks)}
+.bawah{margin-top:28px; padding-top:20px; border-top:1px solid #D8E0E7; text-align:center; font-size:14px; color:var(--teks-redup)}
+.bawah .kedua{display:block; margin:12px auto 0}
+.catatan{margin-top:24px; font-size:12px; color:var(--teks-redup); text-align:center}
+
+/* ===== Beranda orang tua ===== */
+.anak{margin-top:24px;padding:16px 18px;border-radius:16px;background:var(--biru);color:#fff}
+.anak-nama{font-size:22px;font-weight:700}
+.anak .sub{color:#DCE6EE;margin-top:2px}
+.kartu{margin-top:12px;padding:18px;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(11,59,92,.12)}
+.kecil{font-size:13px;color:var(--teks-redup)}
+.status{margin-top:10px;padding:16px;border-radius:12px;font-size:26px;font-weight:700;text-align:center}
+.s-hadir{background:#E3F4EA;color:#146C3E}
+.s-izin{background:#E4EEFB;color:#1B4F9C}
+.s-sakit{background:#F3E8FA;color:#6A2A92}
+.s-bolos{background:#E6E9EF;color:#2F3A4A}
+.s-alfa{background:#FBE5E5;color:#9B1C1C}
+.s-telat{background:#FFF1D6;color:#7A4B00}
+.s-kosong{background:#EDEFF2;color:#4A5B6A}
+#b-ket{margin-top:10px;text-align:center}
+.apel{margin-top:14px;padding-top:12px;border-top:1px solid #E3E8ED;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.cip{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.judul2{font-size:15px;margin:22px 0 10px}
+.ubin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ubin{background:#fff;border-radius:12px;padding:10px 4px;text-align:center}
+.ubin-angka{font-size:20px;font-weight:700}
+.ubin-label{font-size:11px;color:var(--teks-redup)}
+/* ===== Riwayat & rekap ===== */
+.bulan-nav{display:flex;align-items:center;gap:8px;margin-top:16px}
+.bulan-nav .kedua{width:56px;padding:0;flex:none}
+.bulan-nav .kedua:disabled{opacity:.4;cursor:default}
+.bulan-label{flex:1;text-align:center;font-weight:700;font-size:17px}
+.daftar-hari{display:flex;flex-direction:column;gap:8px}
+.hari{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:12px 14px}
+.hari-tgl{font-weight:600;font-size:15px}
+.hari-ket{font-size:12px;color:var(--teks-redup)}
+input:focus-visible,button:focus-visible{outline:3px solid #1B6FB5; outline-offset:2px}
+</style>
+</head>
+
+<body>
+<main>
+
+  <!-- ===== BAGIAN 2: ISI HALAMAN (HTML) =====
+       Ada 4 "layar". Hanya satu yang tampil. Yang lain disembunyikan (hidden). -->
+
+  <!-- Layar 0: menunggu (sebentar saja, saat Firebase memeriksa apakah sudah login) -->
+  <section id="view-memuat">
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1>PARENT CONNECT</h1>
+    <p class="sub">Memuat...</p>
+  </section>
+
+  <!-- Layar 1: masuk -->
+  <section id="view-login" hidden>
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1 tabindex="-1">PARENT CONNECT</h1>
+    <p class="sub">Pantau kehadiran anak Anda di sekolah</p>
+
+    <form id="form-login" novalidate>
+      <div>
+        <label for="login-nama">Nama pengguna</label>
+        <input class="tunggal" id="login-nama" type="text" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-top:6px">
+      </div>
+      <div>
+        <label for="login-sandi">Kata sandi</label>
+        <div class="kotak">
+          <input id="login-sandi" type="password" autocomplete="current-password">
+          <button class="lihat" type="button" data-lihat="login-sandi" aria-pressed="false">Lihat</button>
+        </div>
+      </div>
+      <p id="login-pesan" class="pesan salah" role="alert" hidden></p>
+      <button id="login-tombol" class="tombol" type="submit">Masuk</button>
+    </form>
+
+    <div class="bawah">
+      Belum punya akun?
+      <button id="ke-daftar" class="kedua" type="button">Daftar dengan kode aktivasi</button>
+    </div>
+    <p class="catatan">Anda hanya dapat melihat data anak Anda sendiri.</p>
+  </section>
+
+  <!-- Layar 2: daftar dengan kode aktivasi -->
+  <section id="view-daftar" hidden>
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1 tabindex="-1">Buat akun</h1>
+    <p class="sub">Masukkan kode aktivasi dari wali kelas, lalu buat nama pengguna dan kata sandi.</p>
+
+    <form id="form-daftar" novalidate>
+      <div>
+        <label for="daftar-kode">Kode aktivasi</label>
+        <input class="tunggal" id="daftar-kode" type="text" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false" style="margin-top:6px">
+      </div>
+      <div>
+        <label for="daftar-nama">Nama pengguna baru</label>
+        <input class="tunggal" id="daftar-nama" type="text" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-top:6px">
+        <p class="bantu">4 sampai 20 karakter: huruf kecil, angka, titik, garis bawah, atau strip.</p>
+      </div>
+      <div>
+        <label for="daftar-sandi">Kata sandi baru</label>
+        <div class="kotak">
+          <input id="daftar-sandi" type="password" autocomplete="new-password">
+          <button class="lihat" type="button" data-lihat="daftar-sandi" aria-pressed="false">Lihat</button>
+        </div>
+        <p class="bantu">Minimal 8 karakter.</p>
+      </div>
+      <div>
+        <label for="daftar-ulang">Ulangi kata sandi</label>
+        <input class="tunggal" id="daftar-ulang" type="password" autocomplete="new-password" style="margin-top:6px">
+      </div>
+      <p id="daftar-pesan" class="pesan salah" role="alert" hidden></p>
+      <button id="daftar-tombol" class="tombol" type="submit">Buat akun</button>
+    </form>
+
+    <div class="bawah">
+      <button id="ke-login" class="kedua" type="button">Kembali ke halaman masuk</button>
+    </div>
+  </section>
+
+  <!-- Layar 3: beranda orang tua -->
+  <section id="view-masuk" hidden>
+    <div class="logo" aria-hidden="true">PC</div>
+    <h1 tabindex="-1">Beranda</h1>
+    <p class="sub">Masuk sebagai <strong id="nama-masuk"></strong></p>
+    <p id="info-anak" class="pesan benar" style="margin-top:20px">Memeriksa data anak...</p>
+
+    <div id="beranda" hidden>
+      <div class="anak">
+        <div class="anak-nama" id="b-nama"></div>
+        <div class="sub" id="b-kelas"></div>
+      </div>
+      <div class="kartu">
+        <div class="kecil" id="b-tanggal"></div>
+        <div class="status" id="b-status"></div>
+        <div class="kecil" id="b-ket"></div>
+        <div class="apel"><span>Apel pagi</span><span class="cip" id="b-apel"></span></div>
+      </div>
+      <h2 class="judul2" id="b-bulan-judul"></h2>
+      <div class="ubin-grid" id="b-ringkasan"></div>
+      <h2 class="judul2">Apel pagi bulan ini</h2>
+      <div class="ubin-grid" id="b-apel-ringkasan"></div>
+      <p class="catatan">Data dihitung dari hari yang sudah diisi sekretaris kelas.</p>
+      <button id="b-ke-riwayat" class="tombol" type="button" style="margin-top:20px;width:100%">Riwayat &amp; Rekap Bulanan</button>
+    </div>
+
+    <form id="form-keluar" style="margin-top:24px">
+      <button class="kedua" type="submit">Keluar</button>
+    </form>
+  </section>
+
+  <!-- Layar 4: riwayat harian dan rekap per bulan -->
+  <section id="view-riwayat" hidden>
+    <button id="r-kembali" class="kedua" type="button" style="height:44px">&larr; Kembali</button>
+    <h1 tabindex="-1" style="margin-top:20px">Riwayat &amp; Rekap</h1>
+    <p class="sub" id="r-anak"></p>
+    <div class="bulan-nav">
+      <button id="r-sebelum" class="kedua" type="button" aria-label="Bulan sebelumnya">&#9664;</button>
+      <div id="r-bulan" class="bulan-label"></div>
+      <button id="r-sesudah" class="kedua" type="button" aria-label="Bulan berikutnya">&#9654;</button>
+    </div>
+    <p id="r-pesan" class="pesan benar" style="margin-top:16px" hidden></p>
+    <h2 class="judul2">Rekap bulan ini</h2>
+    <div class="ubin-grid" id="r-ringkasan"></div>
+    <h2 class="judul2">Apel pagi</h2>
+    <div class="ubin-grid" id="r-apel"></div>
+    <h2 class="judul2">Riwayat harian</h2>
+    <div class="daftar-hari" id="r-daftar"></div>
+  </section>
+
+</main>
+
+<script type="module">
+/* ===== BAGIAN 3: OTAK APLIKASI (JavaScript) ===== */
+
+// --- 3a. Memanggil alat Firebase dari internet (versi tetap 10.14.1) ---
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  deleteUser, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, writeBatch, collection, query, where, documentId, getDocs
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// --- 3b. Alamat proyek Firebase TKR 2 CONNECT ---
+// Isi ini boleh terlihat publik. Yang melindungi data adalah Security Rules, bukan kunci ini.
+const firebaseConfig = {
+  apiKey: "AIzaSyBZPqXKT76ipUMY5npqwyiSNTl6PinWWOg",
+  authDomain: "tkr2-connect.firebaseapp.com",
+  projectId: "tkr2-connect",
+  storageBucket: "tkr2-connect.firebasestorage.app",
+  messagingSenderId: "485459455236",
+  appId: "1:485459455236:web:dc3d59c929baa558ed7451"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);   // database Firestore
+
+// --- 3c. Trik "nama pengguna" ---
+// Firebase maunya email. Orang tua cukup mengetik nama pengguna.
+// Di belakang layar, nama itu kita beri ujung "@parentconnect.app" menjadi email palsu.
+// (Tidak ada email yang pernah dikirim ke alamat itu.)
+const UJUNG_EMAIL = "@parentconnect.app";
+const POLA_NAMA = /^[a-z0-9._-]{4,20}$/;
+
+// --- 3d. Alat-alat kecil ---
+const $ = (id) => document.getElementById(id);
+const layar = {
+  memuat: $("view-memuat"), login: $("view-login"),
+  daftar: $("view-daftar"), masuk: $("view-masuk"), riwayat: $("view-riwayat")
+};
+
+// Menampilkan satu layar dan menyembunyikan yang lain.
+function tampil(nama) {
+  for (const k in layar) layar[k].hidden = (k !== nama);
+  const judul = layar[nama].querySelector("h1");
+  if (judul) judul.focus();
+}
+
+// Menampilkan atau menyembunyikan kotak pesan. textContent aman dari kode jahat.
+function pesan(kotak, teks) {
+  kotak.textContent = teks || "";
+  kotak.hidden = !teks;
+}
+
+// Mengunci tombol saat sedang bekerja supaya tidak terklik dua kali.
+function sibuk(tombol, ya, teksSibuk) {
+  if (ya) { tombol.dataset.asli = tombol.textContent; tombol.textContent = teksSibuk; }
+  else { tombol.textContent = tombol.dataset.asli || tombol.textContent; }
+  tombol.disabled = ya;
+}
+
+// Mengubah kode kesalahan Firebase menjadi kalimat Indonesia sederhana.
+// Sengaja tidak dibedakan antara "nama salah" dan "sandi salah" demi keamanan.
+function kalimatError(kode) {
+  switch (kode) {
+    case "auth/invalid-credential":
+    case "auth/invalid-email":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "Nama pengguna atau kata sandi salah. Periksa lagi, lalu coba masuk.";
+    case "auth/too-many-requests":
+      return "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.";
+    case "auth/network-request-failed":
+      return "Tidak ada koneksi internet. Periksa kuota atau sinyal, lalu coba lagi.";
+    default:
+      return "Terjadi kesalahan. Coba lagi sebentar lagi.";
+  }
+}
+
+// --- 3e. Tombol "Lihat" untuk menampilkan kata sandi ---
+document.querySelectorAll("[data-lihat]").forEach((tombol) => {
+  tombol.addEventListener("click", () => {
+    const kotak = $(tombol.dataset.lihat);
+    const tampilkan = kotak.type === "password";
+    kotak.type = tampilkan ? "text" : "password";
+    tombol.textContent = tampilkan ? "Sembunyi" : "Lihat";
+    tombol.setAttribute("aria-pressed", String(tampilkan));
+  });
+});
+
+// --- 3f. Pindah antara layar masuk dan layar daftar ---
+$("ke-daftar").addEventListener("click", () => tampil("daftar"));
+$("ke-login").addEventListener("click", () => tampil("login"));
+
+// --- 3g. Proses MASUK ---
+$("form-login").addEventListener("submit", async (e) => {
+  e.preventDefault();                          // cegah halaman memuat ulang
+  const kotakPesan = $("login-pesan");
+  const tombol = $("login-tombol");
+  const nama = $("login-nama").value.trim().toLowerCase();
+  const sandi = $("login-sandi").value;
+
+  pesan(kotakPesan, "");
+  if (!nama || !sandi) {
+    pesan(kotakPesan, "Isi nama pengguna dan kata sandi dulu.");
+    return;
+  }
+  sibuk(tombol, true, "Memeriksa...");
+  try {
+    await signInWithEmailAndPassword(auth, nama + UJUNG_EMAIL, sandi);
+    // Kalau berhasil, bagian 3i di bawah otomatis memindahkan ke layar "sudah masuk".
+  } catch (err) {
+    pesan(kotakPesan, kalimatError(err.code));
+  } finally {
+    sibuk(tombol, false);
+  }
+});
+
+// --- 3h. Proses DAFTAR dengan kode aktivasi ---
+// Urutan kerjanya:
+//   1) buat akun Firebase  2) baca kode  3) satu paket tulis: tandai kode terpakai + hubungkan ke anak
+// Kalau salah satu gagal, akun yang baru dibuat dihapus lagi supaya tidak ada akun "yatim".
+let sedangDaftar = false;   // penanda agar layar tidak berpindah di tengah proses
+
+// Kode dibersihkan: huruf besar, tanpa spasi atau strip.
+function bersihkanKode(teks) { return teks.toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+
+function kalimatDaftar(err) {
+  if (err && err.message === "kode-tidak-valid") {
+    return "Kode aktivasi tidak ditemukan atau sudah dipakai. Periksa lagi, atau minta kode baru ke wali kelas.";
+  }
+  switch (err && err.code) {
+    case "auth/email-already-in-use": return "Nama pengguna ini sudah dipakai. Pilih nama lain.";
+    case "auth/weak-password": return "Kata sandi terlalu lemah. Pakai minimal 8 karakter.";
+    case "auth/network-request-failed": return "Tidak ada koneksi internet. Periksa kuota atau sinyal, lalu coba lagi.";
+    case "permission-denied": return "Pendaftaran ditolak. Hubungi wali kelas.";
+    default: return "Pendaftaran gagal. Coba lagi sebentar lagi.";
+  }
+}
+
+$("form-daftar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const kotakPesan = $("daftar-pesan");
+  const tombol = $("daftar-tombol");
+  const kode = bersihkanKode($("daftar-kode").value);
+  const nama = $("daftar-nama").value.trim().toLowerCase();
+  const sandi = $("daftar-sandi").value;
+  const ulang = $("daftar-ulang").value;
+
+  pesan(kotakPesan, "");
+  if (kode.length < 8) return pesan(kotakPesan, "Isi kode aktivasi dari wali kelas.");
+  if (!POLA_NAMA.test(nama)) {
+    return pesan(kotakPesan, "Nama pengguna harus 4 sampai 20 karakter: huruf kecil, angka, titik, garis bawah, atau strip.");
+  }
+  if (sandi.length < 8) return pesan(kotakPesan, "Kata sandi minimal 8 karakter.");
+  if (sandi !== ulang) return pesan(kotakPesan, "Kata sandi dan ulangannya belum sama.");
+
+  sibuk(tombol, true, "Membuat akun...");
+  sedangDaftar = true;
+  let akun = null;
+  try {
+    // 1) buat akun
+    const hasil = await createUserWithEmailAndPassword(auth, nama + UJUNG_EMAIL, sandi);
+    akun = hasil.user;
+
+    // 2) baca kode (aturan Firebase mengizinkan baca satu kode jika sudah login)
+    const refKode = doc(db, "kodeAktivasi", kode);
+    const snap = await getDoc(refKode);
+    if (!snap.exists() || snap.data().dipakai !== false) throw new Error("kode-tidak-valid");
+    const k = snap.data();
+
+    // 3) dua tulisan sekaligus: semuanya berhasil, atau semuanya batal
+    const paket = writeBatch(db);
+    paket.update(refKode, { dipakai: true, dipakaiOleh: akun.uid, waktuPakai: Date.now() });
+    paket.set(doc(db, "orangtua", akun.uid), {
+      sid: k.sid, nama: k.nama, kelas: k.kelas, kode: kode, dibuat: Date.now()
+    });
+    await paket.commit();
+
+    sedangDaftar = false;
+    await tampilkanMasuk(akun);
+  } catch (err) {
+    console.log("Pendaftaran gagal:", err);
+    if (akun) {
+      try { await deleteUser(akun); } catch (e2) { await signOut(auth); }
+    }
+    sedangDaftar = false;
+    pesan(kotakPesan, kalimatDaftar(err));
+    tampil("daftar");
+  } finally {
+    sibuk(tombol, false);
+  }
+});
+
+// --- 3i. Keluar ---
+$("form-keluar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await signOut(auth);
+});
+
+// --- 3j. Beranda orang tua ---
+// Teks dan warna untuk tiap status. Nama status sama dengan yang disimpan TKR 2 CONNECT.
+const STATUS = {
+  "Hadir tanpa keterangan": { teks: "HADIR", warna: "s-hadir" },
+  "Izin": { teks: "IZIN", warna: "s-izin" },
+  "Sakit": { teks: "SAKIT", warna: "s-sakit" },
+  "Bolos": { teks: "BOLOS", warna: "s-bolos" },
+  "Alfa": { teks: "ALFA (tanpa keterangan)", warna: "s-alfa" },
+  "Terlambat": { teks: "TERLAMBAT DATANG", warna: "s-telat" },
+  "Terlambat pelajaran": { teks: "TERLAMBAT PELAJARAN", warna: "s-telat" }
+};
+const APEL = {
+  "Mengikuti apel": { teks: "Ikut", warna: "s-hadir" },
+  "Tidak mengikuti apel": { teks: "Tidak ikut", warna: "s-telat" },
+  "Tidak hadir": { teks: "Tidak hadir", warna: "s-alfa" },
+  "Terlambat": { teks: "Terlambat", warna: "s-telat" }
+};
+// Kotak ringkasan: [nama di database, tulisan di layar]
+const UBIN_STATUS = [
+  ["Hadir tanpa keterangan", "Hadir"], ["Izin", "Izin"], ["Sakit", "Sakit"], ["Bolos", "Bolos"],
+  ["Alfa", "Alfa"], ["Terlambat", "Terlambat datang"], ["Terlambat pelajaran", "Terlambat pelajaran"]
+];
+const UBIN_APEL = [
+  ["Mengikuti apel", "Ikut"], ["Tidak mengikuti apel", "Tidak ikut"], ["Tidak hadir", "Tidak hadir"], ["Terlambat", "Terlambat"]
+];
+
+// Menghitung berapa kali tiap nilai muncul. kunci = "status" atau "apel".
+function hitungKali(daftar, kunci) {
+  const h = {};
+  daftar.forEach((d) => { const v = d[kunci]; if (v) h[v] = (h[v] || 0) + 1; });
+  return h;
+}
+function ketJam(status, jam) {
+  if (!jam || jam.length === 0) return "";
+  if (status === "Bolos") return "Bolos pada jam ke: " + jam.join(", ");
+  if (status === "Terlambat pelajaran") return "Terlambat masuk pada jam ke: " + jam.join(", ");
+  return "";
+}
+// Tanggal hari ini menurut jam WITA (UTC+8), sama seperti aturan di Firebase.
+function tanggalWita() { return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); }
+
+function kosongkan(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+function gambarUbin(wadah, daftarUbin, hitungan) {
+  kosongkan(wadah);
+  daftarUbin.forEach(([kunci, label]) => {
+    const kotak = document.createElement("div"); kotak.className = "ubin";
+    const angka = document.createElement("div"); angka.className = "ubin-angka"; angka.textContent = String(hitungan[kunci] || 0);
+    const teks = document.createElement("div"); teks.className = "ubin-label"; teks.textContent = label;
+    kotak.appendChild(angka); kotak.appendChild(teks); wadah.appendChild(kotak);
+  });
+}
+
+async function muatBeranda(sid, nama, kelas) {
+  const hari = tanggalWita();
+  const awal = hari.slice(0, 8) + "01";   // tanggal 1 bulan ini
+  const akhir = hari.slice(0, 8) + "31";  // sampai tanggal 31 (aman untuk semua bulan)
+  // Aturan Firebase hanya mengizinkan membaca catatan anak milik akun ini.
+  const snap = await getDocs(query(
+    collection(db, "kehadiranAnak", sid, "hari"),
+    where(documentId(), ">=", awal), where(documentId(), "<=", akhir)
+  ));
+  const semua = [];
+  let hariIni = null;
+  snap.forEach((d) => { semua.push(d.data()); if (d.id === hari) hariIni = d.data(); });
+
+  $("b-nama").textContent = nama;
+  $("b-kelas").textContent = kelas;
+  const tgl = new Date(hari + "T00:00:00Z");
+  $("b-tanggal").textContent = "Status hari ini • " +
+    tgl.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+  const st = $("b-status");
+  const ap = $("b-apel");
+  if (hariIni && STATUS[hariIni.status]) {
+    st.textContent = STATUS[hariIni.status].teks;
+    st.className = "status " + STATUS[hariIni.status].warna;
+    $("b-ket").textContent = ketJam(hariIni.status, hariIni.jam);
+  } else {
+    st.textContent = "BELUM DIISI";
+    st.className = "status s-kosong";
+    $("b-ket").textContent = "Absen hari ini belum diisi oleh sekretaris kelas.";
+  }
+  if (hariIni && APEL[hariIni.apel]) {
+    ap.textContent = APEL[hariIni.apel].teks;
+    ap.className = "cip " + APEL[hariIni.apel].warna;
+  } else {
+    ap.textContent = "Belum diisi";
+    ap.className = "cip s-kosong";
+  }
+
+  $("b-bulan-judul").textContent = "Ringkasan " +
+    tgl.toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" }) +
+    " (" + semua.length + " hari tercatat)";
+  gambarUbin($("b-ringkasan"), UBIN_STATUS, hitungKali(semua, "status"));
+  gambarUbin($("b-apel-ringkasan"), UBIN_APEL, hitungKali(semua, "apel"));
+  $("beranda").hidden = false;
+}
+
+async function tampilkanMasuk(user) {
+  $("nama-masuk").textContent = (user.email || "").replace(UJUNG_EMAIL, "");
+  const info = $("info-anak");
+  $("beranda").hidden = true;
+  info.hidden = false;
+  info.className = "pesan benar";
+  info.textContent = "Memeriksa data anak...";
+  tampil("masuk");
+  try {
+    const s = await getDoc(doc(db, "orangtua", user.uid));
+    if (!s.exists()) {
+      info.className = "pesan salah";
+      info.textContent = "Akun ini belum terhubung ke data anak. Hubungi wali kelas.";
+      return;
+    }
+    const d = s.data();
+    anakSaya = { sid: d.sid, nama: d.nama, kelas: d.kelas };   // dipakai juga oleh layar riwayat
+    await muatBeranda(d.sid, d.nama, d.kelas);
+    info.hidden = true;
+  } catch (err) {
+    console.log("Gagal memuat beranda:", err);
+    info.className = "pesan salah";
+    info.textContent = "Gagal memuat data. Periksa internet, lalu muat ulang halaman.";
+  }
+}
+
+// --- 3j-2. Riwayat harian dan rekap per bulan ---
+const STATUS_PENDEK = {
+  "Hadir tanpa keterangan": "Hadir", "Izin": "Izin", "Sakit": "Sakit", "Bolos": "Bolos",
+  "Alfa": "Alfa", "Terlambat": "Terlambat", "Terlambat pelajaran": "Telat pelajaran"
+};
+let anakSaya = null;       // data anak yang sedang dibuka: { sid, nama, kelas }
+let bulanTampil = "";      // bulan yang sedang dilihat, contoh "2026-12"
+const BULAN_AWAL = "2026-07";   // data absen paling awal
+
+function bulanSekarang() { return tanggalWita().slice(0, 7); }
+// Menggeser bulan maju (n = 1) atau mundur (n = -1). Contoh: "2026-12" dan 1 menjadi "2027-01".
+function geserBulan(b, n) {
+  let t = parseInt(b.slice(0, 4), 10);
+  let m = parseInt(b.slice(5, 7), 10) + n;
+  while (m > 12) { m -= 12; t++; }
+  while (m < 1) { m += 12; t--; }
+  return t + "-" + String(m).padStart(2, "0");
+}
+
+async function muatRiwayat(bulan) {
+  bulanTampil = bulan;
+  const tgl = new Date(bulan + "-01T00:00:00Z");
+  $("r-bulan").textContent = tgl.toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
+  $("r-sebelum").disabled = bulan <= BULAN_AWAL;
+  $("r-sesudah").disabled = bulan >= bulanSekarang();
+  const pesanEl = $("r-pesan");
+  pesanEl.hidden = false;
+  pesanEl.className = "pesan benar";
+  pesanEl.textContent = "Memuat...";
+  try {
+    const snap = await getDocs(query(
+      collection(db, "kehadiranAnak", anakSaya.sid, "hari"),
+      where(documentId(), ">=", bulan + "-01"), where(documentId(), "<=", bulan + "-31")
+    ));
+    const baris = [];
+    snap.forEach((d) => { const x = d.data(); x.id = d.id; baris.push(x); });
+    baris.sort((a, b) => (a.id < b.id ? 1 : -1));   // tanggal terbaru di atas
+
+    gambarUbin($("r-ringkasan"), UBIN_STATUS, hitungKali(baris, "status"));
+    gambarUbin($("r-apel"), UBIN_APEL, hitungKali(baris, "apel"));
+
+    const wadah = $("r-daftar");
+    kosongkan(wadah);
+    baris.forEach((b) => {
+      const kotak = document.createElement("div"); kotak.className = "hari";
+      const kiri = document.createElement("div");
+      const t = document.createElement("div"); t.className = "hari-tgl";
+      t.textContent = new Date(b.id + "T00:00:00Z").toLocaleDateString("id-ID",
+        { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
+      const k = document.createElement("div"); k.className = "hari-ket";
+      const bagian = [];
+      const jam = ketJam(b.status, b.jam);
+      if (jam) bagian.push(jam);
+      bagian.push("Apel: " + (APEL[b.apel] ? APEL[b.apel].teks : "belum diisi"));
+      k.textContent = bagian.join(" \u2022 ");
+      kiri.appendChild(t); kiri.appendChild(k);
+      const cip = document.createElement("span");
+      cip.className = "cip " + (STATUS[b.status] ? STATUS[b.status].warna : "s-kosong");
+      cip.textContent = STATUS_PENDEK[b.status] || "Belum diisi";
+      kotak.appendChild(kiri); kotak.appendChild(cip);
+      wadah.appendChild(kotak);
+    });
+    if (baris.length === 0) {
+      pesanEl.textContent = "Belum ada data absen pada bulan ini.";
+    } else {
+      pesanEl.hidden = true;
+    }
+  } catch (err) {
+    console.log("Gagal memuat riwayat:", err);
+    pesanEl.className = "pesan salah";
+    pesanEl.textContent = "Gagal memuat riwayat. Periksa internet, lalu coba lagi.";
+  }
+}
+
+$("b-ke-riwayat").addEventListener("click", () => {
+  $("r-anak").textContent = anakSaya.nama + " \u2022 " + anakSaya.kelas;
+  tampil("riwayat");
+  muatRiwayat(bulanSekarang());
+});
+$("r-kembali").addEventListener("click", () => tampil("masuk"));
+$("r-sebelum").addEventListener("click", () => muatRiwayat(geserBulan(bulanTampil, -1)));
+$("r-sesudah").addEventListener("click", () => muatRiwayat(geserBulan(bulanTampil, 1)));
+
+// --- 3k. Memantau status login ---
+// Firebase memberi tahu kita setiap kali orang masuk atau keluar,
+// termasuk saat halaman dibuka lagi (login diingat di HP).
+onAuthStateChanged(auth, (user) => {
+  if (sedangDaftar) return;   // saat mendaftar, layar diatur oleh proses daftar
+  if (user) {
+    tampilkanMasuk(user);
+  } else {
+    $("login-sandi").value = "";
+    pesan($("login-pesan"), "");
+    tampil("login");
+  }
+});
+</script>
+</body>
+</html>
